@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <!--
+    BillSplit Pro — Smart Group Expense Splitter
+    © 2026 BillSplit Pro by G. Shakeel. All rights reserved.
+    Unauthorised copying, modification, distribution or use of this software is strictly prohibited.
+  -->
+  <title>BillSplit Pro — Smart Group Expense Splitter</title>
+  <meta name="description" content="Split bills fairly with any group. Free, no signup, works offline. Perfect for restaurants, trips, flatmates and events. Calculates who owes who instantly."/>
+  <meta name="keywords" content="bill splitter, split bill app, expense splitter, group expenses, split costs, who owes who, restaurant bill split, travel expenses, flatmate bills, free bill splitter"/>
+  <meta name="author" content="BillSplit Pro by G. Shakeel"/>
+  <meta name="robots" content="index, follow"/>
+  <link rel="canonical" href="https://byshak.github.io/billsplit/"/>
+  <meta property="og:title" content="BillSplit Pro — Smart Group Expense Splitter"/>
+  <meta property="og:description" content="Split any bill fairly with your group. Free, no signup, works offline instantly."/>
+  <meta property="og:url" content="https://byshak.github.io/billsplit/"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f0f4ff;
+      --white: #ffffff;
+      --surface: #f8faff;
+      --border: #e2e8f4;
+      --border2: #c7d5ee;
+      --text: #0f172a;
+      --muted: #64748b;
+      --muted2: #94a3b8;
+      --blue: #2563eb;
+      --blue2: #1d4ed8;
+      --blue3: #3b82f6;
+      --blue-light: #eff6ff;
+      --blue-border: #bfdbfe;
+      --green: #16a34a;
+      --green-light: #f0fdf4;
+      --green-border: #bbf7d0;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+      --orange: #ea580c;
+      --orange-light: #fff7ed;
+      --sky: #0ea5e9;
+      --font-display: 'Syne', sans-serif;
+      --font: 'Nunito', sans-serif;
+      --radius: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow: 0 4px 16px rgba(37,99,235,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-lg: 0 12px 40px rgba(37,99,235,0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; overflow-x: hidden; }
+
+    /* ── Animated mesh background ── */
+    body::before {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 10% 10%, rgba(37,99,235,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 90% 90%, rgba(14,165,233,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 60% at 50% 50%, rgba(59,130,246,0.03) 0%, transparent 70%);
+    }
+
+    /* Moving dot grid */
+    body::after {
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-image: radial-gradient(circle, rgba(37,99,235,0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      animation: dotDrift 30s linear infinite;
+    }
+    @keyframes dotDrift { from { background-position: 0 0; } to { background-position: 32px 32px; } }
+
+    /* ── Topbar ── */
+    .topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(255,255,255,0.92); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.85rem 1.8rem;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      animation: slideDown 0.5s ease both;
+    }
+    @keyframes slideDown { from { opacity:0; transform:translateY(-16px); } to { opacity:1; transform:translateY(0); } }
+    .brand { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--blue), var(--sky));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+    }
+    .brand-name { font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+    .brand-name span { color: var(--blue); }
+    .topbar-right { display: flex; align-items: center; gap: 0.7rem; }
+    .currency-select {
+      background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px;
+      color: var(--text); font-family: var(--font); font-size: 0.78rem; font-weight: 700;
+      padding: 0.38rem 0.7rem; outline: none; cursor: pointer; transition: border-color 0.2s;
+    }
+    .currency-select:focus { border-color: var(--blue); }
+    .currency-select option { background: #fff; }
+    .pro-badge {
+      padding: 0.35rem 1rem; border-radius: 20px;
+      background: linear-gradient(135deg, var(--blue), var(--sky));
+      color: #fff; font-size: 0.68rem; font-weight: 900;
+      letter-spacing: 0.06em; cursor: pointer; transition: all 0.2s;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+    }
+    .pro-badge:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(37,99,235,0.4); }
+
+    /* ── Pro Modal ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(8px); z-index: 300; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 24px; padding: 2.5rem;
+      width: 100%; max-width: 440px; box-shadow: var(--shadow-lg);
+      animation: modalIn 0.25s ease both; text-align: center;
+      border: 1px solid var(--border);
+    }
+    @keyframes modalIn { from { opacity:0; transform:scale(0.95) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+    .modal-crown { font-size: 3rem; margin-bottom: 0.8rem; animation: float 2s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+    .modal-title { font-family: var(--font-display); font-size: 1.5rem; font-weight: 800; color: var(--blue); margin-bottom: 0.4rem; }
+    .modal-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.6; font-weight: 600; }
+    .pro-features { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1.5rem; text-align: left; }
+    .pro-feature { display: flex; align-items: center; gap: 0.7rem; font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .pf-check { width: 22px; height: 22px; border-radius: 6px; background: var(--blue-light); border: 1px solid var(--blue-border); color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0; font-weight: 900; }
+    .modal-price { font-family: var(--font-display); font-size: 2.2rem; font-weight: 800; color: var(--blue); }
+    .modal-price-sub { font-size: 0.72rem; color: var(--muted2); font-weight: 600; margin-bottom: 1.2rem; }
+    .modal-btn { width: 100%; padding: 0.9rem; border-radius: 12px; border: none; background: linear-gradient(135deg, var(--blue), var(--sky)); color: #fff; font-family: var(--font); font-size: 0.95rem; font-weight: 900; cursor: pointer; transition: all 0.2s; margin-bottom: 0.6rem; }
+    .modal-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.35); }
+    .modal-close { background: none; border: none; color: var(--muted2); font-family: var(--font); font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .modal-close:hover { color: var(--muted); }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; z-index: 1;
+      padding: 5.5rem 1.5rem 3.5rem; text-align: center; overflow: hidden;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--blue-light); border: 1px solid var(--blue-border);
+      border-radius: 20px; padding: 0.38rem 1rem;
+      font-size: 0.7rem; font-weight: 800; color: var(--blue);
+      letter-spacing: 0.08em; margin-bottom: 1.4rem;
+      animation: fadeUp 0.6s 0.1s ease both; opacity: 0;
+    }
+    .live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: livePulse 1.5s infinite; }
+    @keyframes livePulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.4; transform:scale(0.7); } }
+    .hero h1 {
+      font-family: var(--font-display); font-size: clamp(2.2rem, 6vw, 4.5rem);
+      font-weight: 800; letter-spacing: -0.04em; line-height: 1.06;
+      margin-bottom: 1rem; animation: fadeUp 0.6s 0.2s ease both; opacity: 0;
+    }
+    .hero h1 .blue { color: var(--blue); }
+    .hero-sub {
+      font-size: clamp(0.95rem, 2.2vw, 1.15rem); color: var(--muted);
+      font-weight: 600; line-height: 1.7; max-width: 520px;
+      margin: 0 auto 2rem; animation: fadeUp 0.6s 0.35s ease both; opacity: 0;
+    }
+    .use-cases {
+      display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center;
+      margin-bottom: 1.5rem; animation: fadeUp 0.6s 0.5s ease both; opacity: 0;
+    }
+    .uc {
+      padding: 0.4rem 1rem; border-radius: 20px; font-size: 0.75rem; font-weight: 800;
+      background: var(--white); border: 1.5px solid var(--border); color: var(--muted);
+      box-shadow: var(--shadow-sm); animation: ucFloat 3s ease-in-out infinite;
+      transition: all 0.2s;
+    }
+    .uc:hover { border-color: var(--blue-border); color: var(--blue); background: var(--blue-light); }
+    .uc:nth-child(1){animation-delay:0s} .uc:nth-child(2){animation-delay:0.25s} .uc:nth-child(3){animation-delay:0.5s} .uc:nth-child(4){animation-delay:0.75s} .uc:nth-child(5){animation-delay:1s}
+    @keyframes ucFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-5px)} }
+    .scroll-hint {
+      font-size: 0.68rem; font-weight: 800; color: var(--muted2); letter-spacing: 0.1em;
+      animation: fadeUp 0.6s 0.8s ease both, scrollBounce 2s 1.5s ease-in-out infinite; opacity: 0;
+    }
+    @keyframes scrollBounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(5px)} }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      position: relative; z-index: 1;
+      background: var(--white); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem; display: flex; justify-content: center; gap: 4rem; flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat { text-align: center; }
+    .stat-num { font-family: var(--font-display); font-size: 1.7rem; font-weight: 800; color: var(--blue); line-height: 1; }
+    .stat-label { font-size: 0.68rem; color: var(--muted2); font-weight: 700; margin-top: 0.2rem; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* ── Summary panel ── */
+    .summary-wrap { position: relative; z-index: 1; max-width: 960px; margin: 2rem auto 1rem; padding: 0 1.2rem; animation: fadeUp 0.5s 0.2s ease both; opacity: 0; }
+    .summary-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+    .summary-strip { height: 4px; background: linear-gradient(90deg, var(--blue), var(--sky), var(--blue)); background-size: 200% auto; animation: stripMove 3s linear infinite; }
+    @keyframes stripMove { 0%{background-position:0% center} 100%{background-position:200% center} }
+    .summary-top { padding: 1rem 1.4rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+    .summary-title { font-family: var(--font-display); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+    .summary-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+    .total-chip { padding: 0.3rem 1rem; border-radius: 20px; background: var(--blue-light); border: 1px solid var(--blue-border); color: var(--blue); font-family: var(--font-display); font-size: 0.9rem; font-weight: 800; }
+
+    /* Stats row */
+    .sum-stats { display: grid; grid-template-columns: repeat(4,1fr); background: var(--surface); border-bottom: 1px solid var(--border); }
+    @media(max-width:600px){.sum-stats{grid-template-columns:repeat(2,1fr)}}
+    .ss { padding: 1rem 1.2rem; border-right: 1px solid var(--border); text-align: center; }
+    .ss:last-child { border-right: none; }
+    @media(max-width:600px){.ss:nth-child(2){border-right:none}.ss:nth-child(3){border-right:1px solid var(--border)}}
+    .ss-val { font-family: var(--font-display); font-size: 1.4rem; font-weight: 800; line-height: 1; }
+    .ss-label { font-size: 0.6rem; font-weight: 800; color: var(--muted2); margin-top: 0.25rem; letter-spacing: 0.08em; text-transform: uppercase; }
+
+    /* Settlements */
+    .settlements { padding: 1rem 1.2rem; display: flex; flex-direction: column; gap: 0.6rem; }
+    .settle-row {
+      display: flex; align-items: center; gap: 0.8rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.9rem 1.1rem;
+      transition: all 0.2s; animation: fadeUp 0.3s ease both;
+    }
+    .settle-row:hover { border-color: var(--blue-border); background: var(--blue-light); transform: translateX(3px); }
+    .s-from { font-weight: 900; font-size: 0.88rem; }
+    .s-arrow { color: var(--blue); font-size: 1.1rem; }
+    .s-to { font-weight: 900; font-size: 0.88rem; }
+    .s-amt { margin-left: auto; font-family: var(--font-display); font-size: 1rem; font-weight: 800; color: var(--blue); background: var(--blue-light); border: 1px solid var(--blue-border); padding: 0.25rem 0.8rem; border-radius: 20px; }
+    .s-paid-btn { padding: 0.3rem 0.7rem; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--muted2); font-family: var(--font); font-size: 0.68rem; font-weight: 800; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .s-paid-btn:hover { border-color: var(--green-border); color: var(--green); background: var(--green-light); }
+    .s-paid-btn.paid { border-color: var(--green-border); color: var(--green); background: var(--green-light); }
+
+    .empty-sum { padding: 2.5rem; text-align: center; }
+    .empty-sum-icon { font-size: 2.5rem; margin-bottom: 0.8rem; }
+    .empty-sum-title { font-family: var(--font-display); font-size: 1rem; font-weight: 800; margin-bottom: 0.4rem; }
+    .empty-sum-sub { font-size: 0.78rem; color: var(--muted2); font-weight: 600; line-height: 1.6; }
+
+    /* Action row */
+    .action-row { display: flex; gap: 0.6rem; padding: 0.9rem 1.2rem; border-top: 1px solid var(--border); background: var(--surface); }
+    .act-btn { flex: 1; padding: 0.6rem; border-radius: 10px; border: 1.5px solid var(--border); background: var(--white); color: var(--muted); font-family: var(--font); font-size: 0.75rem; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+    .act-btn:hover { border-color: var(--blue-border); color: var(--blue); background: var(--blue-light); }
+    .act-btn.danger:hover { border-color: var(--red-border); color: var(--red); background: var(--red-light); }
+
+    /* ── Main grid ── */
+    .main { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 0 1.2rem 5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+    @media(max-width:700px){.main{grid-template-columns:1fr}}
+
+    /* ── Panel ── */
+    .panel { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); animation: fadeUp 0.5s ease both; }
+    .panel-head { padding: 1rem 1.2rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--surface); }
+    .panel-title { font-family: var(--font-display); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+    .ptdot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+    .panel-body { padding: 1.2rem; }
+
+    /* ── People ── */
+    .people-list { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1rem; min-height: 56px; }
+    .person-row { display: flex; align-items: center; gap: 0.6rem; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 0.6rem 0.9rem; animation: slideIn 0.3s ease both; transition: border-color 0.2s; }
+    .person-row:hover { border-color: var(--blue-border); }
+    @keyframes slideIn { from{opacity:0;transform:translateX(-14px)} to{opacity:1;transform:translateX(0)} }
+    .person-av { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; font-weight: 900; flex-shrink: 0; }
+    .person-name { flex: 1; font-size: 0.85rem; font-weight: 800; }
+    .person-bal { font-size: 0.8rem; font-weight: 900; font-family: var(--font-display); }
+    .bal-pos { color: var(--green); }
+    .bal-neg { color: var(--red); }
+    .bal-zero { color: var(--muted2); }
+    .person-rm { background: none; border: none; color: var(--muted2); cursor: pointer; font-size: 0.9rem; padding: 0.2rem 0.4rem; border-radius: 5px; transition: all 0.2s; }
+    .person-rm:hover { color: var(--red); background: var(--red-light); }
+    .add-person-row { display: flex; gap: 0.6rem; }
+    .add-inp { flex: 1; background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); font-family: var(--font); font-size: 0.85rem; font-weight: 700; padding: 0.65rem 0.9rem; outline: none; transition: all 0.2s; }
+    .add-inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+    .add-inp::placeholder { color: var(--muted2); font-weight: 600; }
+    .add-btn { padding: 0.65rem 1.1rem; border-radius: 10px; border: none; background: var(--blue); color: #fff; font-family: var(--font); font-size: 0.85rem; font-weight: 900; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .add-btn:hover { background: var(--blue2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+
+    /* ── Expenses ── */
+    .expense-list { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1rem; min-height: 56px; }
+    .expense-row { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; padding: 0.8rem 0.9rem; animation: slideIn 0.3s ease both; transition: border-color 0.2s; }
+    .expense-row:hover { border-color: var(--blue-border); }
+    .exp-top { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+    .exp-emoji { font-size: 1.2rem; width: 30px; text-align: center; }
+    .exp-name { flex: 1; font-size: 0.85rem; font-weight: 800; }
+    .exp-amount { font-family: var(--font-display); font-size: 0.95rem; font-weight: 800; color: var(--blue); }
+    .exp-rm { background: none; border: none; color: var(--muted2); cursor: pointer; font-size: 0.85rem; padding: 0.2rem 0.4rem; border-radius: 5px; transition: all 0.2s; }
+    .exp-rm:hover { color: var(--red); background: var(--red-light); }
+    .exp-meta { font-size: 0.7rem; color: var(--muted2); font-weight: 600; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+    .exp-badge { padding: 0.15rem 0.55rem; border-radius: 10px; background: var(--blue-light); border: 1px solid var(--blue-border); color: var(--blue); font-size: 0.62rem; font-weight: 800; }
+
+    /* ── Expense Form ── */
+    .expense-form { display: flex; flex-direction: column; gap: 0.7rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+    @media(max-width:380px){.form-row{grid-template-columns:1fr}}
+    .field { display: flex; flex-direction: column; gap: 0.3rem; }
+    .fl { font-size: 0.68rem; font-weight: 800; color: var(--muted); letter-spacing: 0.04em; }
+    .fi { background: var(--surface); border: 1.5px solid var(--border); border-radius: 10px; color: var(--text); font-family: var(--font); font-size: 0.85rem; font-weight: 700; padding: 0.62rem 0.85rem; outline: none; transition: all 0.2s; width: 100%; }
+    .fi:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37,99,235,0.08); }
+    .fi::placeholder { color: var(--muted2); font-weight: 600; }
+    select.fi { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2394a3b8'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.8rem center; background-color: var(--surface); padding-right: 2rem; cursor: pointer; }
+    select.fi option { background: #fff; }
+
+    /* Emoji row */
+    .emoji-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .ep { font-size: 1.25rem; cursor: pointer; padding: 0.25rem; border-radius: 8px; border: 1.5px solid transparent; transition: all 0.15s; }
+    .ep:hover { background: var(--blue-light); border-color: var(--blue-border); transform: scale(1.15); }
+    .ep.sel { background: var(--blue-light); border-color: var(--blue); transform: scale(1.1); }
+
+    /* Split tabs */
+    .split-tabs { display: flex; gap: 0.4rem; }
+    .st { flex: 1; padding: 0.5rem; border-radius: 8px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-family: var(--font); font-size: 0.72rem; font-weight: 800; cursor: pointer; transition: all 0.2s; text-align: center; }
+    .st.active { background: var(--blue-light); border-color: var(--blue-border); color: var(--blue); }
+
+    /* Participant chips */
+    .parts-wrap { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .part-chip { display: flex; align-items: center; gap: 0.4rem; background: var(--surface); border: 1.5px solid var(--border); border-radius: 20px; padding: 0.35rem 0.8rem; cursor: pointer; transition: all 0.2s; user-select: none; font-size: 0.75rem; font-weight: 800; color: var(--muted); }
+    .part-chip.sel { border-color: var(--blue-border); background: var(--blue-light); color: var(--blue); }
+    .part-chip input { display: none; }
+
+    .add-exp-btn {
+      width: 100%; padding: 0.85rem; border-radius: 12px; border: none;
+      background: linear-gradient(135deg, var(--blue), var(--sky));
+      color: #fff; font-family: var(--font); font-size: 0.92rem; font-weight: 900;
+      cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+      box-shadow: 0 4px 16px rgba(37,99,235,0.25);
+    }
+    .add-exp-btn::after { content:''; position:absolute; inset:0; background:linear-gradient(135deg,transparent 30%,rgba(255,255,255,0.15) 50%,transparent 70%); transform:translateX(-100%); transition:transform 0.4s; }
+    .add-exp-btn:hover::after { transform:translateX(100%); }
+    .add-exp-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(37,99,235,0.35); }
+    .add-exp-btn:disabled { opacity:0.4; cursor:default; transform:none; box-shadow:none; }
+
+    .no-data { text-align: center; padding: 1.5rem; color: var(--muted2); font-size: 0.78rem; font-weight: 600; }
+
+    /* Avatar colours */
+    .av-0{background:#fee2e2;color:#dc2626} .av-1{background:#dbeafe;color:#2563eb} .av-2{background:#dcfce7;color:#16a34a}
+    .av-3{background:#fef9c3;color:#ca8a04} .av-4{background:#ede9fe;color:#7c3aed} .av-5{background:#fce7f3;color:#db2777}
+    .av-6{background:#ccfbf1;color:#0d9488} .av-7{background:#ffedd5;color:#ea580c}
+
+    footer { position:relative; z-index:1; text-align:center; font-size:0.65rem; color:var(--muted2); padding:2rem 1rem 3rem; line-height:2.2; }
+    footer strong { color:var(--blue); font-family:var(--font-display); font-weight:800; }
+    footer a { color:var(--blue); text-decoration:none; font-weight:700; }
+
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+
+<!-- Pro Modal -->
+<div class="modal-overlay" id="proModal">
+  <div class="modal">
+    <div class="modal-crown">👑</div>
+    <div class="modal-title">BillSplit Pro</div>
+    <div class="modal-sub">Upgrade for powerful features that make splitting even easier.</div>
+    <div class="pro-features">
+      <div class="pro-feature"><div class="pf-check">✓</div> Scan receipts automatically with AI</div>
+      <div class="pro-feature"><div class="pf-check">✓</div> Send payment requests via WhatsApp & email</div>
+      <div class="pro-feature"><div class="pf-check">✓</div> Expense history & monthly reports</div>
+      <div class="pro-feature"><div class="pf-check">✓</div> Cloud sync across all your devices</div>
+      <div class="pro-feature"><div class="pf-check">✓</div> Share group links with friends</div>
+      <div class="pro-feature"><div class="pf-check">✓</div> Multi-currency live conversion</div>
+    </div>
+    <div class="modal-price">£3.99<span style="font-size:1rem;color:var(--muted2)">/month</span></div>
+    <div class="modal-price-sub">Cancel anytime · 7-day free trial · Coming soon</div>
+    <button class="modal-btn" onclick="alert('Coming soon! We are building this. Check back soon. 🚀')">Notify Me When Live →</button>
+    <button class="modal-close" onclick="closeModal()">Maybe later</button>
+  </div>
+</div>
+
+<!-- Topbar -->
+<nav class="topbar">
+  <a class="brand" href="#">
+    <div class="brand-icon">🧾</div>
+    <div class="brand-name">BillSplit<span> Pro</span></div>
+  </a>
+  <div class="topbar-right">
+    <select class="currency-select" id="currSel" onchange="renderAll()">
+      <option value="£">£ GBP</option>
+      <option value="$">$ USD</option>
+      <option value="€">€ EUR</option>
+      <option value="AED">AED</option>
+      <option value="₨">₨ PKR</option>
+      <option value="₹">₹ INR</option>
+      <option value="A$">A$ AUD</option>
+      <option value="C$">C$ CAD</option>
+      <option value="¥">¥ JPY</option>
+    </select>
+    <div class="pro-badge" onclick="openModal()">⚡ PRO</div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tag"><span class="live-dot"></span> FREE · OFFLINE · NO SIGNUP</div>
+  <h1>Split Any Bill.<br/><span class="blue">Fairly. Instantly.</span></h1>
+  <p class="hero-sub">Add people, add expenses — BillSplit Pro calculates exactly who owes who. No arguments. No maths. No drama.</p>
+  <div class="use-cases">
+    <span class="uc">🍕 Restaurants</span>
+    <span class="uc">✈️ Group Trips</span>
+    <span class="uc">🏠 Flatmates</span>
+    <span class="uc">🎉 Events</span>
+    <span class="uc">💼 Work Lunches</span>
+  </div>
+  <div class="scroll-hint">↓ START SPLITTING</div>
+</section>
+
+<!-- Stats -->
+<div class="stats-bar">
+  <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Free Forever</div></div>
+  <div class="stat"><div class="stat-num">9</div><div class="stat-label">Currencies</div></div>
+  <div class="stat"><div class="stat-num">0</div><div class="stat-label">Signup needed</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Offline</div></div>
+</div>
+
+<!-- Summary -->
+<div class="summary-wrap">
+  <div class="summary-card">
+    <div class="summary-strip"></div>
+    <div class="summary-top">
+      <div class="summary-title"><span class="summary-dot"></span> Settlement Summary</div>
+      <div class="total-chip" id="totalChip">Total: £0.00</div>
+    </div>
+    <div class="sum-stats">
+      <div class="ss"><div class="ss-val" id="st-people" style="color:var(--blue)">0</div><div class="ss-label">People</div></div>
+      <div class="ss"><div class="ss-val" id="st-expenses" style="color:var(--sky)">0</div><div class="ss-label">Expenses</div></div>
+      <div class="ss"><div class="ss-val" id="st-total" style="color:var(--green)">£0</div><div class="ss-label">Total Spent</div></div>
+      <div class="ss"><div class="ss-val" id="st-pp" style="color:var(--muted)">£0</div><div class="ss-label">Per Person</div></div>
+    </div>
+    <div class="settlements" id="settlementList">
+      <div class="empty-sum">
+        <div class="empty-sum-icon">🧮</div>
+        <div class="empty-sum-title">No settlements yet</div>
+        <div class="empty-sum-sub">Add people and expenses below — settlements appear here automatically.</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="act-btn" onclick="shareIt()">📤 Share</button>
+      <button class="act-btn" onclick="copyIt()">📋 Copy</button>
+      <button class="act-btn danger" onclick="resetAll()">🗑️ Reset</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main grid -->
+<div class="main">
+
+  <!-- People -->
+  <div class="panel" style="animation-delay:0.1s">
+    <div class="panel-head">
+      <div class="panel-title"><span class="ptdot"></span> People</div>
+      <span style="font-size:0.7rem;color:var(--muted2);font-weight:700" id="pCount">0 people</span>
+    </div>
+    <div class="panel-body">
+      <div class="people-list" id="peopleList"><div class="no-data">No people added yet</div></div>
+      <div class="add-person-row">
+        <input class="add-inp" id="personInp" placeholder="Enter name..." maxlength="20" onkeydown="if(event.key==='Enter')addPerson()"/>
+        <button class="add-btn" onclick="addPerson()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Expense -->
+  <div class="panel" style="animation-delay:0.2s">
+    <div class="panel-head">
+      <div class="panel-title"><span class="ptdot"></span> Add Expense</div>
+    </div>
+    <div class="panel-body">
+      <div class="expense-form">
+        <div class="field">
+          <span class="fl">Category</span>
+          <div class="emoji-row" id="emojiRow">
+            <span class="ep sel" data-e="🍕" onclick="pickEmoji(this)">🍕</span>
+            <span class="ep" data-e="🍺" onclick="pickEmoji(this)">🍺</span>
+            <span class="ep" data-e="✈️" onclick="pickEmoji(this)">✈️</span>
+            <span class="ep" data-e="🏨" onclick="pickEmoji(this)">🏨</span>
+            <span class="ep" data-e="🚗" onclick="pickEmoji(this)">🚗</span>
+            <span class="ep" data-e="🛒" onclick="pickEmoji(this)">🛒</span>
+            <span class="ep" data-e="🎉" onclick="pickEmoji(this)">🎉</span>
+            <span class="ep" data-e="☕" onclick="pickEmoji(this)">☕</span>
+            <span class="ep" data-e="💡" onclick="pickEmoji(this)">💡</span>
+            <span class="ep" data-e="🏠" onclick="pickEmoji(this)">🏠</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <span class="fl">Expense Name</span>
+            <input class="fi" id="expName" placeholder="e.g. Dinner" maxlength="30"/>
+          </div>
+          <div class="field">
+            <span class="fl">Amount</span>
+            <input class="fi" id="expAmt" type="number" placeholder="0.00" min="0" step="0.01"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <span class="fl">Paid by</span>
+            <select class="fi" id="paidBy"><option value="">Select person...</option></select>
+          </div>
+          <div class="field">
+            <span class="fl">Split Type</span>
+            <div class="split-tabs">
+              <button class="st active" onclick="setSplit('equal',this)">Equal</button>
+              <button class="st" onclick="setSplit('payer',this)">Payer only</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <span class="fl">Split between</span>
+          <div class="parts-wrap" id="partsWrap">
+            <span style="font-size:0.75rem;color:var(--muted2);font-weight:600">Add people first</span>
+          </div>
+        </div>
+        <button class="add-exp-btn" onclick="addExpense()">+ Add Expense</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expenses list -->
+  <div class="panel" style="grid-column:1/-1;animation-delay:0.3s">
+    <div class="panel-head">
+      <div class="panel-title"><span class="ptdot"></span> Expenses</div>
+      <span style="font-size:0.7rem;color:var(--muted2);font-weight:700" id="eCount">0 expenses</span>
+    </div>
+    <div class="panel-body">
+      <div class="expense-list" id="expenseList"><div class="no-data">No expenses added yet</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <strong>BILLSPLIT PRO</strong> · © 2026 BillSplit Pro by G. Shakeel. All rights reserved.<br/>
+  Works 100% offline · No data stored on servers · No signup required<br/>
+  <a href="https://github.com/byshak" target="_blank">github.com/byshak</a>
+</footer>
+
+<script>
+let people = [], expenses = [], splitType = 'equal', emoji = '🍕';
+let paid = new Set();
+const AVC = ['av-0','av-1','av-2','av-3','av-4','av-5','av-6','av-7'];
+const AVE = ['😊','😎','🤩','🧐','😏','🥳','😄','🤓'];
+
+const cur = () => document.getElementById('currSel').value;
+const fmt = n => cur() + Math.abs(n).toFixed(2);
+
+function openModal()  { document.getElementById('proModal').classList.add('open'); }
+function closeModal() { document.getElementById('proModal').classList.remove('open'); }
+document.getElementById('proModal').addEventListener('click', e => { if(e.target===document.getElementById('proModal')) closeModal(); });
+
+function pickEmoji(el) { document.querySelectorAll('.ep').forEach(e=>e.classList.remove('sel')); el.classList.add('sel'); emoji=el.dataset.e; }
+function setSplit(t,btn) { splitType=t; document.querySelectorAll('.st').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+
+function addPerson() {
+  const inp=document.getElementById('personInp'), name=inp.value.trim();
+  if(!name) return;
+  if(people.find(p=>p.name.toLowerCase()===name.toLowerCase())) { alert('Already in group.'); return; }
+  people.push({id:Date.now(),name,av:people.length%8});
+  inp.value=''; renderAll();
+}
+function removePerson(id) {
+  if(!confirm('Remove person and their expenses?')) return;
+  people=people.filter(p=>p.id!==id); expenses=expenses.filter(e=>e.paidById!==id); renderAll();
+}
+function addExpense() {
+  const name=document.getElementById('expName').value.trim();
+  const amt=parseFloat(document.getElementById('expAmt').value);
+  const pb=document.getElementById('paidBy').value;
+  if(!name){alert('Enter expense name.');return;}
+  if(!amt||amt<=0){alert('Enter valid amount.');return;}
+  if(!pb){alert('Select who paid.');return;}
+  if(people.length<2){alert('Add at least 2 people.');return;}
+  let parts=[];
+  if(splitType==='equal'){
+    const chk=[...document.querySelectorAll('.part-chip input:checked')];
+    parts=chk.length>0?chk.map(i=>parseInt(i.value)):people.map(p=>p.id);
+  } else { parts=[parseInt(pb)]; }
+  expenses.push({id:Date.now(),name,amt,emoji,paidById:parseInt(pb),splitType,parts});
+  document.getElementById('expName').value='';
+  document.getElementById('expAmt').value='';
+  renderAll();
+}
+function removeExpense(id){expenses=expenses.filter(e=>e.id!==id);renderAll();}
+
+function calcBalances() {
+  const b={}; people.forEach(p=>b[p.id]=0);
+  expenses.forEach(e=>{
+    const ph=e.amt/e.parts.length;
+    b[e.paidById]+=e.amt;
+    e.parts.forEach(pid=>{b[pid]-=ph;});
+  });
+  return b;
+}
+function calcSettlements(b) {
+  const cr=[],de=[];
+  Object.entries(b).forEach(([id,bal])=>{
+    const p=people.find(x=>x.id===parseInt(id)); if(!p) return;
+    if(bal>0.005) cr.push({id:parseInt(id),name:p.name,amt:bal});
+    else if(bal<-0.005) de.push({id:parseInt(id),name:p.name,amt:-bal});
+  });
+  cr.sort((a,b)=>b.amt-a.amt); de.sort((a,b)=>b.amt-a.amt);
+  const s=[]; let ci=0,di=0;
+  while(ci<cr.length&&di<de.length){
+    const c=cr[ci],d=de[di],a=Math.min(c.amt,d.amt);
+    if(a>0.005) s.push({from:d.name,to:c.name,amt:a});
+    c.amt-=a; d.amt-=a;
+    if(c.amt<0.005)ci++; if(d.amt<0.005)di++;
+  }
+  return s;
+}
+
+function renderAll(){renderPeople();renderExpenses();renderSummary();renderPaidBy();renderParts();}
+
+function renderPeople(){
+  const b=calcBalances(),list=document.getElementById('peopleList');
+  document.getElementById('pCount').textContent=people.length+' people';
+  if(!people.length){list.innerHTML='<div class="no-data">No people added yet</div>';return;}
+  list.innerHTML=people.map(p=>{
+    const bal=b[p.id]||0,cls=bal>0.005?'bal-pos':bal<-0.005?'bal-neg':'bal-zero';
+    const txt=bal>0.005?'+'+fmt(bal):bal<-0.005?'-'+fmt(bal):'Settled';
+    return `<div class="person-row">
+      <div class="person-av ${AVC[p.av]}">${AVE[p.av]}</div>
+      <div class="person-name">${p.name}</div>
+      <div class="person-bal ${cls}">${txt}</div>
+      <button class="person-rm" onclick="removePerson(${p.id})">✕</button>
+    </div>`;
+  }).join('');
+}
+function renderExpenses(){
+  const list=document.getElementById('expenseList');
+  document.getElementById('eCount').textContent=expenses.length+' expenses';
+  if(!expenses.length){list.innerHTML='<div class="no-data">No expenses added yet</div>';return;}
+  list.innerHTML=expenses.map(e=>{
+    const payer=people.find(p=>p.id===e.paidById);
+    const parts=e.parts.map(id=>people.find(p=>p.id===id)?.name).filter(Boolean);
+    const ph=e.amt/e.parts.length;
+    return `<div class="expense-row">
+      <div class="exp-top">
+        <div class="exp-emoji">${e.emoji}</div>
+        <div class="exp-name">${e.name}</div>
+        <div class="exp-amount">${cur()}${e.amt.toFixed(2)}</div>
+        <button class="exp-rm" onclick="removeExpense(${e.id})">✕</button>
+      </div>
+      <div class="exp-meta">
+        <span>Paid by <strong>${payer?.name||'?'}</strong></span>·
+        <span class="exp-badge">${cur()}${ph.toFixed(2)} each</span>·
+        <span>${parts.join(', ')}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+function renderSummary(){
+  const c=cur(),total=expenses.reduce((s,e)=>s+e.amt,0);
+  const pp=people.length?total/people.length:0;
+  document.getElementById('totalChip').textContent=`Total: ${c}${total.toFixed(2)}`;
+  document.getElementById('st-people').textContent=people.length;
+  document.getElementById('st-expenses').textContent=expenses.length;
+  document.getElementById('st-total').textContent=c+total.toFixed(2);
+  document.getElementById('st-pp').textContent=c+pp.toFixed(2);
+  const b=calcBalances(),s=calcSettlements(b),list=document.getElementById('settlementList');
+  if(!s.length){
+    list.innerHTML=people.length<2||!expenses.length
+      ?`<div class="empty-sum"><div class="empty-sum-icon">🧮</div><div class="empty-sum-title">No settlements yet</div><div class="empty-sum-sub">Add people and expenses — settlements appear here automatically.</div></div>`
+      :`<div class="empty-sum"><div class="empty-sum-icon">🎉</div><div class="empty-sum-title">All settled!</div><div class="empty-sum-sub">Everyone is even. No payments needed.</div></div>`;
+    return;
+  }
+  list.innerHTML=s.map((x,i)=>{
+    const k=`${x.from}>${x.to}>${i}`,isPaid=paid.has(k);
+    return `<div class="settle-row" style="animation-delay:${i*0.06}s">
+      <span class="s-from">${x.from}</span>
+      <span class="s-arrow">→</span>
+      <span class="s-to">${x.to}</span>
+      <span class="s-amt">${c}${x.amt.toFixed(2)}</span>
+      <button class="s-paid-btn ${isPaid?'paid':''}" onclick="togglePaid('${k}',this)">${isPaid?'✓ Paid':'Mark paid'}</button>
+    </div>`;
+  }).join('');
+}
+function renderPaidBy(){
+  const sel=document.getElementById('paidBy'),v=sel.value;
+  sel.innerHTML='<option value="">Select person...</option>'+people.map(p=>`<option value="${p.id}" ${v==p.id?'selected':''}>${p.name}</option>`).join('');
+}
+function renderParts(){
+  const w=document.getElementById('partsWrap');
+  if(!people.length){w.innerHTML='<span style="font-size:0.75rem;color:var(--muted2);font-weight:600">Add people first</span>';return;}
+  w.innerHTML=people.map(p=>`<label class="part-chip sel"><input type="checkbox" value="${p.id}" checked/>${p.name}</label>`).join('');
+  w.querySelectorAll('.part-chip').forEach(l=>l.addEventListener('click',function(){
+    const i=this.querySelector('input'); i.checked=!i.checked; this.classList.toggle('sel',i.checked);
+  }));
+}
+function togglePaid(k,btn){
+  paid.has(k)?paid.delete(k):paid.add(k);
+  btn.classList.toggle('paid'); btn.textContent=paid.has(k)?'✓ Paid':'Mark paid';
+}
+function resetAll(){
+  if(!confirm('Reset everything?')) return;
+  people=[];expenses=[];paid.clear();renderAll();
+}
+function copyIt(){
+  const c=cur(),total=expenses.reduce((s,e)=>s+e.amt,0);
+  const s=calcSettlements(calcBalances());
+  let t=`BillSplit Pro\n${'─'.repeat(28)}\nTotal: ${c}${total.toFixed(2)} · ${people.length} people · ${expenses.length} expenses\n\n`;
+  t+=s.length?'Settlements:\n'+s.map(x=>`${x.from} → ${x.to}: ${c}${x.amt.toFixed(2)}`).join('\n'):'All settled!';
+  t+='\n\nbyshak.github.io/billsplit';
+  navigator.clipboard.writeText(t).then(()=>alert('Copied!')).catch(()=>alert('Could not copy.'));
+}
+function shareIt(){
+  const c=cur(),total=expenses.reduce((s,e)=>s+e.amt,0);
+  const s=calcSettlements(calcBalances());
+  let t=`BillSplit Pro — Total: ${c}${total.toFixed(2)}\n\n`;
+  s.length?s.forEach(x=>{t+=`${x.from} owes ${x.to}: ${c}${x.amt.toFixed(2)}\n`;}):t+='All settled!';
+  t+='\nhttps://byshak.github.io/billsplit';
+  if(navigator.share) navigator.share({title:'BillSplit Pro',text:t}).catch(()=>{});
+  else copyIt();
+}
+renderAll();
+</script>
+</body>
+</html>
